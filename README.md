@@ -1,6 +1,6 @@
 # 🦀 Rust Playground
 
-A disposable, ready-to-code Rust development environment with Rust 1.99.1 stable, beta and nightly — no setup required.
+A disposable, ready-to-code Rust development environment with Rust 1.101.0 stable, beta and nightly — no setup required.
 
 ---
 
@@ -8,7 +8,7 @@ A disposable, ready-to-code Rust development environment with Rust 1.99.1 stable
 
 | Tool | Version |
 |---|---|
-| Rust | `1.99.1` stable, plus beta and nightly (via rustup) |
+| Rust | `1.101.0` stable, plus beta and nightly (via rustup) |
 | Cargo | included |
 | rustfmt | included |
 | Clippy | included |
@@ -82,6 +82,23 @@ cargo clean        →  Remove build artifacts
 
 ---
 
+## Update a Saved Playground
+
+A saved (persistent) playground keeps the image it was started from. Run this inside it to get the latest Rust and cargo tools:
+
+```bash
+playground-update
+```
+
+Playgrounds started from an older image do not have this command. Download the script and run it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/omkar-shelke25/iximiuz-rust-playground/main/300-rootfs-rust/playground-update -o /tmp/playground-update
+bash /tmp/playground-update
+```
+
+---
+
 ## Docker Image
 
 ```
@@ -91,7 +108,7 @@ ghcr.io/omkar-shelke25/rust-playground:latest
 Build args:
 
 ```dockerfile
-ARG RUST_VERSION=1.99.1
+ARG RUST_VERSION=1.101.0
 ARG LAB_USER=laborant
 ```
 

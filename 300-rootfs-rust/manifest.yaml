@@ -7,27 +7,31 @@ cover: /content/files/playgrounds/rust-playground-303b96c8/__static__/rust.png?v
 categories:
   - programming
 markdown: |-
-  A disposable Rust development environment. Stable 1.99.1, beta, and nightly toolchains, rustfmt, clippy, rust-analyzer, codelldb, and the musl cross-compilation target are all pre-installed. Full IDE support via VS Code with a native debugger. Runs on 4 vCPU / 10 GiB RAM / 100 GiB disk.
+  A disposable Rust development environment. Stable 1.101.0, beta, and nightly toolchains, rustfmt, clippy, rust-analyzer, codelldb, and the musl cross-compilation target are all pre-installed. Full IDE support via VS Code with a native debugger. Runs on 4 vCPU / 10 GiB RAM / 100 GiB disk.
 
-  Nothing is persisted once the playground stops.
+  Stop the playground to keep your work and restart it later. Destroy it to delete everything.
+
+  A saved playground keeps the image it was started from. Run `playground-update` inside it to get the latest Rust and cargo tools.
 
   ## What's included
 
-  - `rustc` / `cargo` (stable 1.99.1 as default, beta, nightly)
+  - `rustc` / `cargo` (stable 1.101.0 as default, beta, nightly)
   - `rustfmt` code formatter and `clippy` linter (all three toolchains)
   - `rust-src` so rust-analyzer can resolve the standard library
   - `bacon`: background check, lint and test runner
+  - `cargo-watch`: reruns any cargo command on every save
   - `cargo-nextest`: faster test runner with clearer output
   - `cargo-expand`: shows code after macro expansion
   - `cargo-audit`: scans dependencies for known vulnerabilities
   - `cargo-binstall`: installs prebuilt cargo tools in seconds
-  - `cargo-watch`: kept for older lessons, `bacon` replaces it
-  - `rust-analyzer` for IDE intelligence in VS Code, with clippy on save
+  - `rust-analyzer` for IDE intelligence in VS Code, with clippy on save and format on save
   - `codelldb` native debugger in VS Code
   - `x86_64-unknown-linux-musl` target for static binaries
   - A C toolchain, `pkg-config`, and `libssl-dev` for the common `-sys` crates
-  - zsh with a Catppuccin starship prompt that shows the full path, git branch, Rust version and crate version, plus autosuggestions, syntax highlighting and atuin history search
-  - `lazygit`, `bat`, `eza`, `fd`, `ripgrep`, `zoxide`, `delta`
+  - zsh with a starship prompt that shows the full path, git branch, Rust version and crate version, plus autosuggestions, syntax highlighting and atuin history search
+  - `tmux`, `lazygit`, `bat`, `eza`, `fd`, `ripgrep`, `zoxide`, `fzf`, `btop`, `fastfetch`
+  - `delta` as the git pager, so `git diff` and `git log -p` show syntax-highlighted diffs with line numbers
+  - Catppuccin Mocha across the prompt, VS Code, bat, delta, fzf and tmux
 
   ## Key commands
 
@@ -69,6 +73,7 @@ markdown: |-
   bacon clippy                # relint on every save
   bacon test                  # retest on every save
   bacon run                   # rerun on every save
+  cargo watch -x run          # rerun with cargo-watch
   ```
 
   ### Dependencies
@@ -77,6 +82,7 @@ markdown: |-
   cargo update                # update the lockfile
   cargo tree                  # show the dependency graph
   cargo audit                 # check for known vulnerabilities
+  cargo binstall <crate>      # install a prebuilt cargo tool
   cargo doc --open            # build and read your crate docs
   ```
 
@@ -101,11 +107,17 @@ markdown: |-
 
   ### Terminal shortcuts
   ```bash
+  c                           # cargo
   cb / cr / ct                # cargo build / run / test
   cn / cl / cf                # cargo nextest run / clippy / fmt
   ll                          # detailed file listing
+  tree                        # folder tree, respects .gitignore
+  cat main.rs                 # view a file with syntax highlighting
+  rg "fn main"                # search code
+  fd lib.rs                   # find files by name
   z hello                     # jump to a recent directory
   lg                          # lazygit
+  top                         # btop system monitor
   icons on                    # Nerd Font icons, if your own terminal has the font
   ```
 
@@ -119,8 +131,11 @@ markdown: |-
   |---|---|
   | `/usr/local/rustup` | Toolchains and components |
   | `/usr/local/cargo` | Cargo binaries and the crates.io cache |
+  | `/etc/zsh/playground.zsh` | Shared zsh config, aliases and prompt setup |
+  | `~/.zshrc.local` | Your own shell additions, loaded after the defaults |
 
-  Both are writable by any user, so `cargo install` and `cargo add` work without `sudo`.
+  Both toolchain directories are writable by any user, so `cargo install` and `cargo add` work without `sudo`.
+
 playground:
   networks:
     - name: local

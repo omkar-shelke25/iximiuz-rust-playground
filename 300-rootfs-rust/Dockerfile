@@ -9,7 +9,7 @@ ARG BASE=ghcr.io/iximiuz/labs/rootfs:ubuntu-docker
 # =============================================================================
 FROM ${BASE} AS toolchain
 
-ARG RUST_VERSION=1.99.1
+ARG RUST_VERSION=1.101.0
 
 USER root
 ENV HOME=/root \
@@ -58,9 +58,9 @@ RUN rm -rf "${RUSTUP_HOME}/downloads" "${RUSTUP_HOME}/tmp" \
 # =============================================================================
 FROM toolchain AS tools
 
-ARG BINSTALL_VERSION=1.26.2
-ARG LAZYGIT_VERSION=0.66.3
-ARG FASTFETCH_VERSION=2.71.0
+ARG BINSTALL_VERSION=1.31.0
+ARG LAZYGIT_VERSION=0.69.0
+ARG FASTFETCH_VERSION=2.73.1
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
@@ -75,18 +75,18 @@ RUN curl -fsSL \
 RUN CARGO_PROFILE_RELEASE_STRIP=symbols \
     cargo binstall -y --locked --disable-telemetry --root /opt/cargo-tools \
         cargo-watch@8.5.3 \
-        bacon@3.26.0 \
-        cargo-nextest@0.9.151 \
-        cargo-expand@1.0.127 \
-        cargo-audit@0.22.2 \
-        starship@1.27.0 \
+        bacon@3.27.0 \
+        cargo-nextest@0.9.154 \
+        cargo-expand@1.0.131 \
+        cargo-audit@0.23.0 \
+        starship@1.28.1 \
         eza@0.23.5 \
-        bat@0.26.1 \
+        bat@0.27.0 \
         fd-find@10.5.2 \
-        ripgrep@15.2.0 \
-        zoxide@0.10.0 \
-        git-delta@0.20.1 \
-        atuin@18.24.4 \
+        ripgrep@16.0.0 \
+        zoxide@0.11.0 \
+        git-delta@0.25.0 \
+        atuin@18.29.0 \
     && cp /usr/local/cargo/bin/cargo-binstall /opt/cargo-tools/bin/
 
 RUN curl -fsSL \
@@ -147,8 +147,11 @@ COPY --from=toolchain /usr/local/cargo  /usr/local/cargo
 COPY --from=tools --chmod=0755 /opt/cargo-tools/bin/ /usr/local/bin/
 COPY --from=tools /opt/fastfetch/ /usr/local/
 
-# Put every rustup shim on the default PATH.
-RUN ln -sf /usr/local/cargo/bin/* /usr/local/bin/
+# COPY creates the two top directories as 0755 and ignores their source mode.
+# Without this chmod, cargo cannot create its registry cache as the lab user.
+# Then put every rustup shim on the default PATH.
+RUN chmod a+w "${RUSTUP_HOME}" "${CARGO_HOME}" \
+    && ln -sf /usr/local/cargo/bin/* /usr/local/bin/
 
 # A rootfs image loses Docker ENV at boot, so the toolchain must also be
 # findable with no environment set at all. Default lookup paths are symlinked
@@ -469,7 +472,7 @@ export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git --exclude target
 export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
 export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git --exclude target'
 export FZF_DEFAULT_OPTS='--height 50% --layout=reverse --border=rounded --info=inline --color=bg+:#313244,spinner:#f5e0dc,hl:#f38ba8,fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc,marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8,selected-bg:#45475a,border:#6c7086,label:#cdd6f4'
-export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --decorations=always --style=numbers --line-range=:200 {}'"
 if [[ -f ~/.fzf.zsh ]]; then
   source ~/.fzf.zsh
 elif (( $+commands[fzf] )); then
@@ -623,7 +626,8 @@ rm -f /tmp/rust-settings.json
 EOF
 
 # Build-time only, adds no layer weight.
-RUN rustc --version \
+RUN test -w "${RUSTUP_HOME}" && test -w "${CARGO_HOME}" \
+    && rustc --version \
     && cargo --version \
     && rustfmt --version \
     && cargo clippy --version \
@@ -647,4 +651,5 @@ RUN rustc --version \
     && zsh -ic 'exit' \
     && rm -f "$HOME"/.zcompdump*
 
+COPY --chmod=0755 playground-update /usr/local/bin/playground-update
 COPY --chown=${LAB_USER} welcome /home/${LAB_USER}/.welcome

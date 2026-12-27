@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Updates Rust and the cargo tools inside a running or persistent playground.
+# A persistent playground keeps the image it was started from, so a new image
+# release does not reach it. Files in the home directory are not touched.
+set -euo pipefail
+
+export RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
+export PATH=/usr/local/cargo/bin:$PATH
+
+# Images before Rust 1.101.0 left these directories writable by root only, which
+# breaks cargo and rustup for other users.
+sudo find "$RUSTUP_HOME" "$CARGO_HOME" ! -type l ! -perm -o+w -exec chmod a+w {} +
+
+# The image pins stable by number (such as 1.99.0), which `rustup update`
+# never moves. Switch the default to the stable channel instead.
+rustup toolchain install stable --profile minimal \
+  -c rustfmt -c clippy -c rust-src -t x86_64-unknown-linux-musl
+rustup default stable
+
+# An overlay filesystem can refuse to rename directories that come from the
+# image, which fails an update in place. Reinstall the channel in that case.
+for channel in beta nightly; do
+  install=(rustup toolchain install "$channel" --profile minimal -c rustfmt -c clippy)
+  "${install[@]}" 2>/dev/null || {
+    echo "Reinstalling $channel"
+    rustup toolchain uninstall "$channel"
+    "${install[@]}"
+  }
+done
+
+# The tools live in /usr/local/bin, which only root can write to.
+tools=$(mktemp -d)
+trap 'rm -rf "$tools"' EXIT
+cargo binstall -y --locked --disable-telemetry --force --root "$tools" \
+  bacon cargo-nextest cargo-expand cargo-audit
+sudo install -m 0755 "$tools"/bin/* /usr/local/bin/
+
+echo
+rustc --version
+echo "Playground updated."
