@@ -6,10 +6,11 @@
    ██║  ██║╚██████╔╝███████║   ██║
    ╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ╚═╝
 
-   A disposable Rust environment. Nothing is saved when it stops.
+   A Rust environment. Stop it to keep your work, destroy it to
+   delete everything.
 
  ──────────────────────────────────────────────────────────────
-   Toolchains   stable 1.99.1 (default), beta, nightly
+   Toolchains   stable 1.101.0 (default), beta, nightly
    Targets      x86_64-unknown-linux-gnu, musl (static)
    Editor       IDE tab, rust-analyzer, clippy on save, lldb
    Shell        zsh, starship prompt, atuin history, tmux
@@ -53,6 +54,7 @@
      cargo +nightly run          Run on nightly
      cargo +beta build           Build on beta
      rustup show                 List what is installed
+     playground-update           Update Rust in a saved playground
 
  ──────────────────────────────────────────────────────────────
    SHORTCUTS

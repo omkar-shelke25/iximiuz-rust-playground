@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Updates Rust and the cargo tools inside a running or persistent playground.
+# A persistent playground keeps the image it was started from, so a new image
+# release does not reach it. Files in the home directory are not touched.
+#
+# Usage: playground-update [--clean]
+#   --clean  also remove older numbered Rust versions, such as 1.99.0
+set -euo pipefail
+
+clean=false
+case "${1:-}" in
+  '') ;;
+  --clean) clean=true ;;
+  *) echo "Usage: playground-update [--clean]" >&2; exit 2 ;;
+esac
+
+export RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
+export PATH=/usr/local/cargo/bin:$PATH
+
+# Images before Rust 1.101.0 left these directories writable by root only, which
+# breaks cargo and rustup for other users.
+sudo find "$RUSTUP_HOME" "$CARGO_HOME" ! -type l ! -perm -o+w -exec chmod a+w {} +
+
+# The image pins stable by number (such as 1.99.0), which `rustup update`
+# never moves. Switch the default to the stable channel instead.
+rustup toolchain install stable --profile minimal \
+  -c rustfmt -c clippy -c rust-src -t x86_64-unknown-linux-musl
+rustup default stable
+
+# Docker's overlay filesystem cannot rename directories that come from the
+# image, which fails an update in place. Reinstall the channel in that case only,
+# so that a network error never removes a working toolchain.
+log=$(mktemp)
+tools=$(mktemp -d)
+trap 'rm -rf "$log" "$tools"' EXIT
+for channel in beta nightly; do
+  install=(rustup toolchain install "$channel" --profile minimal -c rustfmt -c clippy)
+  if ! "${install[@]}" 2> "$log"; then
+    cat "$log" >&2
+    grep -q 'cross-device link' "$log" || exit 1
+    echo "Reinstalling $channel"
+    rustup toolchain uninstall "$channel"
+    "${install[@]}"
+  fi
+done
+
+# The tools live in /usr/local/bin, which only root can write to.
+cargo binstall -y --locked --disable-telemetry --force --root "$tools" \
+  bacon cargo-nextest cargo-expand cargo-audit
+sudo install -m 0755 "$tools"/bin/* /usr/local/bin/
+
+if $clean; then
+  for old in $(rustup toolchain list -q | grep -E '^[0-9]+\.' || true); do
+    rustup toolchain uninstall "$old"
+  done
+fi
+
+echo
+rustc --version
+echo "Playground updated."

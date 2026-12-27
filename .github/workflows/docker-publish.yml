@@ -6,14 +6,16 @@ on:
     tags: ["v*.*.*"]
     paths:
       - "300-rootfs-rust/Dockerfile"
+      - "300-rootfs-rust/playground-update"
+      - "300-rootfs-rust/welcome"
       # - ".github/workflows/docker-publish.yml"
-      # - "300-rootfs-rust/welcome"
   pull_request:
     branches: [main]
     paths:
       - "300-rootfs-rust/Dockerfile"
+      - "300-rootfs-rust/playground-update"
+      - "300-rootfs-rust/welcome"
       # - ".github/workflows/docker-publish.yml"
-      # - "300-rootfs-rust/welcome"
   workflow_dispatch:
 
 env:
@@ -63,7 +65,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
           labels: |
             org.opencontainers.image.title=Rust playground rootfs
-            org.opencontainers.image.description=iximiuz Labs rootfs with Rust 1.99.1 stable, beta and nightly, the musl target, bacon, cargo-nextest, cargo-expand, cargo-audit, cargo-watch and a starship-based terminal
+            org.opencontainers.image.description=iximiuz Labs rootfs with Rust 1.101.0 stable, beta and nightly, the musl target, bacon, cargo-nextest, cargo-expand, cargo-audit, cargo-watch and a starship-based terminal
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
