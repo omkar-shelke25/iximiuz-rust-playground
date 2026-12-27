@@ -180,7 +180,7 @@ playground:
       init: true
       user: laborant
       timeout_seconds: 60
-      run: rustc --version && cargo --version && cargo clippy --version && bacon --version && cargo nextest --version
+      run: test -w /usr/local/cargo && test -w /usr/local/rustup && rustc --version && cargo --version && cargo clippy --version && bacon --version && cargo nextest --version
   accessControl:
     canList:
       - anyone

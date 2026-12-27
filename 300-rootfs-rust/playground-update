@@ -17,20 +17,24 @@ rustup toolchain install stable --profile minimal \
   -c rustfmt -c clippy -c rust-src -t x86_64-unknown-linux-musl
 rustup default stable
 
-# An overlay filesystem can refuse to rename directories that come from the
-# image, which fails an update in place. Reinstall the channel in that case.
+# Docker's overlay filesystem cannot rename directories that come from the
+# image, which fails an update in place. Reinstall the channel in that case only,
+# so that a network error never removes a working toolchain.
+log=$(mktemp)
+tools=$(mktemp -d)
+trap 'rm -rf "$log" "$tools"' EXIT
 for channel in beta nightly; do
   install=(rustup toolchain install "$channel" --profile minimal -c rustfmt -c clippy)
-  "${install[@]}" 2>/dev/null || {
+  if ! "${install[@]}" 2> "$log"; then
+    cat "$log" >&2
+    grep -q 'cross-device link' "$log" || exit 1
     echo "Reinstalling $channel"
     rustup toolchain uninstall "$channel"
     "${install[@]}"
-  }
+  fi
 done
 
 # The tools live in /usr/local/bin, which only root can write to.
-tools=$(mktemp -d)
-trap 'rm -rf "$tools"' EXIT
 cargo binstall -y --locked --disable-telemetry --force --root "$tools" \
   bacon cargo-nextest cargo-expand cargo-audit
 sudo install -m 0755 "$tools"/bin/* /usr/local/bin/
