@@ -3,7 +3,7 @@ name: rust-playground-303b96c8
 base: flexbox
 title: Rust Programming
 description: A disposable Rust development environment with stable, beta, and nightly toolchains, bacon, cargo-nextest, rustfmt, clippy, rust-analyzer, and the musl target pre-installed.
-cover: /content/files/playgrounds/rust-playground-303b96c8/__static__/rust.png?v=1788772596755
+cover: /content/files/playgrounds/rust-playground-303b96c8/__static__/rust.png?v=1798359517930
 categories:
   - programming
 markdown: |-
@@ -147,7 +147,7 @@ playground:
         - name: laborant
           default: true
       drives:
-        - source: oci://ghcr.io/omkar-shelke25/rust-playground:sha-a3ed3b6
+        - source: oci://ghcr.io/omkar-shelke25/rust-playground:sha-60798cb
           mount: /
           size: 100GiB
       network:
