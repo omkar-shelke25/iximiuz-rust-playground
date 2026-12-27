@@ -2,7 +2,17 @@
 # Updates Rust and the cargo tools inside a running or persistent playground.
 # A persistent playground keeps the image it was started from, so a new image
 # release does not reach it. Files in the home directory are not touched.
+#
+# Usage: playground-update [--clean]
+#   --clean  also remove older numbered Rust versions, such as 1.99.0
 set -euo pipefail
+
+clean=false
+case "${1:-}" in
+  '') ;;
+  --clean) clean=true ;;
+  *) echo "Usage: playground-update [--clean]" >&2; exit 2 ;;
+esac
 
 export RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
 export PATH=/usr/local/cargo/bin:$PATH
@@ -38,6 +48,12 @@ done
 cargo binstall -y --locked --disable-telemetry --force --root "$tools" \
   bacon cargo-nextest cargo-expand cargo-audit
 sudo install -m 0755 "$tools"/bin/* /usr/local/bin/
+
+if $clean; then
+  for old in $(rustup toolchain list -q | grep -E '^[0-9]+\.' || true); do
+    rustup toolchain uninstall "$old"
+  done
+fi
 
 echo
 rustc --version

@@ -90,6 +90,8 @@ A saved (persistent) playground keeps the image it was started from. Run this in
 playground-update
 ```
 
+Older numbered Rust versions, such as 1.99.0, stay installed. Run `playground-update --clean` to remove them too.
+
 Playgrounds started from an older image do not have this command. Download the script and run it:
 
 ```bash

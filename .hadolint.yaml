@@ -1,0 +1,7 @@
+ignored:
+  # Ubuntu mirrors drop old package versions, so pinned versions break builds.
+  - DL3008
+  # The build stages run as root. The final image switches to the lab user.
+  - DL3002
+  # The profile script is written with literal variables on purpose.
+  - SC2016

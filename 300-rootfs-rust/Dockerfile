@@ -9,6 +9,9 @@ ARG BASE=ghcr.io/iximiuz/labs/rootfs:ubuntu-docker
 # =============================================================================
 FROM ${BASE} AS toolchain
 
+# Stop a RUN step when any command in a pipe fails, such as a download.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
 ARG RUST_VERSION=1.101.0
 
 USER root
@@ -107,6 +110,8 @@ RUN find /opt/cargo-tools/bin /opt/fastfetch/bin -type f \
 # Stage 3: final rootfs
 # =============================================================================
 FROM ${BASE}
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 ARG LAB_USER=laborant
 
